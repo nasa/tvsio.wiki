@@ -11,7 +11,7 @@ It is highly recommended for users to take the [Trick tutorial](https://nasa.git
 TVS_IO supports mapping between complex (composite) data type instances in CFS, to members of an arbitrary number of instances of Trick simulation data types. The user will capture this mapping in a Trick Variable Mapping (TVM) file, which is a JSON object file with some required and optional key-value pairs. The use of TVM files permits the application to stay generic, allowing developers to reuse and reconfigure TVS_IO by only modifying input files. One or more TVM files are ingested by a python script ([TVM Compiler](#trick-variable-mapping-compiler) or tvmc.py), which generates code to marshal and un-marshal data for transport between CFS and Trick. The data is transferred in CFS using the CFS Software Bus Network and CCSDS message format; a connection is made with the Trick Variable Server to write the data to Trick.
 
 How TVSIO works, trick variable server info, software bus info
-![tvsio_app_diagram](uploads/e671c7be11514db3b6ef36224f02afa9/tvsio_app_diagram.png)
+![tvsio_app_diagram](images/tvsio_app_diagram.png)
 # Trick Variable Mapping Compiler
 - TVMC info 
 - How to run, inputs/outputs, command line args
