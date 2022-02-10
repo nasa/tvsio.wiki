@@ -1,7 +1,5 @@
 Welcome to the TVSIO app wiki. This page is under construction
 
-[[_TOC_]]
-
 # About TVSIO
 Trick Variable Sever Input Output or TVS_IO (sometimes referred to as TVS-IO or TVSIO) is a group of NASA Core Flight System (cFS) to Trick Simulation interface software packages which integrate with the cFS System and/or the Trick Simulation Environment. This software allows bidirectional communication and translation between simulation variables and Flight Software (FSW) messages.
 
@@ -18,8 +16,7 @@ How TVSIO works, trick variable server info, software bus info
 - tvs_io_generated files description
 
 ### TVM files
-See [tvmc readme](`tvmc/README`) for descriptions of tvm files
-- convert tvmc readme to markdown
+See [Trick Variable Mapping Definition](Trick-Variable-Mapping-Definition.md) for descriptions of tvm files
 
 # Configure and Build
 How to configure

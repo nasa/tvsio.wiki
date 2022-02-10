@@ -1,7 +1,5 @@
 Trick Variable Mapping (TVM) definition files are `JSON` formatted text files that define which variables are to be read from and pushed to each Trick Variable Server. Originally, it was required that each mapping had to be in a separate file. Now related mappings can be in a single TVM file.
 
-[[_TOC_]]
-
 # Elements:
 
 | Key | Value |
@@ -26,7 +24,16 @@ For each mapping of a CFS data structure's primitive type member to a Trick simu
   - **cfsVar:** member of cfsStructureType that will be mapped
   - **cfsType:** C type of mapped cfs data struct member
 
+# Type Conversions Between CFS & Trick Primitive Types ####
 
+TVS_IO supports conversions between primitive data types in CFS and Trick.  Moreover, TVMC has an extensible interface for extending supported type conversions to accomodate user-defined mappings between different types.
 
-# Supported Data Types:
-TODO: Add list of supported data types
+Currently supported default primitive type mappings from CFS to Trick include, respectively:
+
+ - Signed/Unsigned Integer type <-> Signed/Unsigned Integer type
+ - Float <-> Signed/Unsigned Integer Type (and vice versa)
+ - Double <-> Signed/Unsigned Integer Type (and vice versa)
+ - Float <-> Double (and vice versa)
+ - Character/Byte Array <-> String
+
+NOTE: Anywhere that "Signed/Unsigned Integer Type" is mentioned in the above list of mappings, that type may be a bit-field type.  Due to the nature of the Trick binary data format for bit-fields, there is no need for any distinction between bit-fields and multi-byte integer words in the TVM specification.
