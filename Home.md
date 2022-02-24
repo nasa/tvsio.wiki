@@ -24,6 +24,5 @@ How to configure
 - where to put files for make
 
 # Examples
-- Link to tvsio_cfs repo
+- [TVS-IO Demo](https://github.com/nasa/tvsio-demo) for a running CFS project that uses TVS-IO to communicate with two sims
 - Build and run unit tests
-- Any other examples
