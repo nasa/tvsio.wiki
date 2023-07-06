@@ -3,7 +3,7 @@ The Trick Variable Mapping Compiler (TVMC) is a python program that parses `JSON
 # Running TVMC Manually
 
 ```shell
-python tvmc.py TVM_FILE1 [TVM_FILE2 ... ] --output DIRECTORY
+python3 tvmc.py TVM_FILE1 [TVM_FILE2 ... ] --output DIRECTORY
 ```
 
 ## Options
