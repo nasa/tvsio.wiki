@@ -17,9 +17,7 @@ For processing data from CFS to Trick (flowDirection 2): TVSIO runs at 10 Hz and
 
 ![tvsio_app_diagram](images/tvsio_app_diagram.png)
 # Trick Variable Mapping Compiler
-- TVMC info 
-- How to run, inputs/outputs, command line args
-- tvs_io_generated files description
+[Trick Variable Mapping Compiler](Trick-Variable-Mapping-Compiler.md)
 
 ### TVM files
 See [Trick Variable Mapping Definition](Trick-Variable-Mapping-Definition.md) for descriptions of tvm files
