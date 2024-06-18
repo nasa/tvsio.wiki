@@ -1,4 +1,4 @@
-Welcome to the TVSIO app wiki. This page is under construction
+Welcome to the TVSIO app wiki.
 
 # About TVSIO
 Trick Variable Sever Input Output or TVS_IO (sometimes referred to as TVS-IO or TVSIO) is a group of NASA Core Flight System (cFS) to Trick Simulation interface software packages which integrate with the cFS System and/or the Trick Simulation Environment. This software allows bidirectional communication and translation between simulation variables and Flight Software (FSW) messages.
@@ -17,15 +17,70 @@ For processing data from CFS to Trick (flowDirection 2): TVSIO runs at 10 Hz and
 
 ![tvsio_app_diagram](images/tvsio_app_diagram.png)
 # Trick Variable Mapping Compiler
-[Trick Variable Mapping Compiler](https://github.com/nasa/tvsio/wiki/Trick-Variable-Mapping-Compiler)
+See dedicated [Trick Variable Mapping Compiler](https://github.com/nasa/tvsio/wiki/Trick-Variable-Mapping-Compiler) page
 
-### TVM files
-See [Trick Variable Mapping Definition](https://github.com/nasa/tvsio/wiki/Trick-Variable-Mapping-Definition) for descriptions of tvm files
+## TVM files
+See [Trick Variable Mapping Definition](https://github.com/nasa/tvsio/wiki/Trick-Variable-Mapping-Definition) for detailed descriptions of tvm file formats
 
-# Configure and Build
-How to configure
-- Update trick server and port
-- where to put files for make
+# Configure
+## Configure Trick server address and port
+There are three ways to let TVSIO know how to connect to the trick variable server. In order of preference:
+#### 1. `#define` the connection definition macros in the mission config file or other project level config file
+The connection definition macros are:
+- `TVS_NUM_SIM_CONN` - The integer number of sim connections TVSIO will connect to
+- `TVS_SERVER_IPS` - Array of trick server IP Addresses, array length should be equal to number of connections
+- `TVS_SERVER_PORTS` - Array of trick server ports, array length should be equal to number of connections
+
+For example in [TVSIO Demo's tvsio_mission_cfg.h](https://github.com/nasa/tvsio-demo/blob/master/tvsio_defs/tvsio_mission_cfg.h) we have
+
+    #define TVS_NUM_SIM_CONN 2
+    #define TVS_SERVER_IPS ((char const*[]) { "127.0.0.1", "127.0.0.1" })
+    #define TVS_SERVER_PORTS (int[]) {17000, 17001}
+
+Here we have two connections to connect to two trick sims, the first is on `127.0.0.1:17000` and the second is `127.0.0.1:17001`
+
+#### 2. Set environment variables to overwrite the `#defined` connection ip & port macros
+
+When TVSIO is initialized, it will loop through `TVS_NUM_SIM_CONN` number of connections and check for the existence of environment variables `TVS_<n>_PORT` and `TVS_<n>_HOST`, where `<n>` is the zero-indexed connection number, before connecting to the trick variable server. If these environment variables exist, they will overwrite the `TVS_SERVER_IPS` and `TVS_SERVER_PORTS` connection definition macros.
+
+For example, to overwrite the preferred method above, we could set
+
+    export TVS_0_HOST='127.0.0.1'
+    export TVS_0_PORT=17000
+    export TVS_1_HOST='127.0.0.1'
+    export TVS_1_PORT=17001
+
+Note that there is no environment variable to get around a `#define TVS_NUM_SIM_CONN` somewhere in the project
+
+#### 3. Do nothing and hope the default values work
+
+This isn't really a method but is worth noting that it is happening. In fsw/platform_inc/tvs_io_platform_cfg.h, default values are defined if they don't already exist. They can be modified for testing but can't (or shouldn't) be pushed. Alternatively you could modify your trick sims to use the default values, assuming you have the default number of connections
+
+## Add your .tvm files
+
+During make, the [Trick Variable Mapping Compiler](https://github.com/nasa/tvsio/wiki/Trick-Variable-Mapping-Compiler) (tvmc.py) will parse your .tvm files and generate C code (tvs_io_generated.c and tvs_io_generated.h) which is then compiled into tvsio app. 
+
+To make sure this works properly you must either 
++ a). have the tvm files in the CFS mission apps directory under inc/tvm_files/ where it will be found automatically by the default make process
+  + e.g. apps/inc/tvm_files
++ b.) Set the environment variable `TVM_FILE_DIR` to your directory containing the tvm files
+  + e.g. `export TVM_FILE_DIR='my/custom/tvm/path'`
+
+## Adding tvsio app to targets.cmake
+
+I think the current preferred way to add an app to a CFS mission build list is to include it in the targets.cmake at the top level project definitions. For example in tvsio-demo we have
+
+    SET(TGT1_APPLIST 
+        sch 
+        sbn 
+        tvs_io 
+        temp_mon)
+# Build
+At this point you should be ready to start building TVSIO in your CFS Mission. 
+
+During `make install` you should see some output from tvmc and typical build output for tvsio app
+
+![image](https://github.com/nasa/tvsio/assets/103947005/32cb4e40-5d27-49fa-86a6-df9989acbb1d)
 
 # Examples
 - [TVS-IO Demo](https://github.com/nasa/tvsio-demo) for a running CFS project that uses TVS-IO to communicate with two sims
