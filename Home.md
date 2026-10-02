@@ -6,7 +6,7 @@ Trick Variable Sever Input Output or TVS_IO (sometimes referred to as TVS-IO or 
 # Theory of Operation
 It is highly recommended for users to take the [Trick tutorial](https://nasa.github.io/trick/tutorial/Tutorial) and [CFS 101 tutorial](https://github.com/nasa/CFS-101) prior to digging into TVSIO. Pay special attention to the [Trick Variable Server](https://nasa.github.io/trick/documentation/simulation_capabilities/Variable-Server) and the cFS Software Bus topics.
 
-TVS_IO supports mapping between complex (composite) data type instances in CFS, to members of an arbitrary number of instances of Trick simulation data types. The user will capture this mapping in a Trick Variable Mapping (TVM) file, which is a JSON object file with some required and optional key-value pairs. The use of TVM files permits the application to stay generic, allowing developers to reuse and reconfigure TVS_IO by only modifying input files. One or more TVM files are ingested by a python script ([TVM Compiler](#trick-variable-mapping-compiler) or tvmc.py), which generates code to marshal and un-marshal data for transport between CFS and Trick. The data is transferred in CFS using the CFS Software Bus Network and CCSDS message format; a connection is made with the Trick Variable Server to write the data to Trick.
+TVS_IO supports mapping between complex (composite) data type instances in CFS, to members of an arbitrary number of instances of Trick simulation data types. The user will capture this mapping in a Trick Variable Mapping (TVM) file, which is a JSON object file with some required and optional key-value pairs. The use of TVM files permits the application to stay generic, allowing developers to reuse and reconfigure TVS_IO by only modifying input files. One or more TVM files are ingested by a python script ([TVM Compiler](#trick-variable-mapping-compiler) or tvmc.py), which generates code to marshal and un-marshal data for transport between CFS and Trick. The data is transferred in CFS using the CFS Software Bus and CCSDS message format; a connection is made with the Trick Variable Server to write the data to Trick.
 
 ## A Quick Note About Data, Rates and How TVSIO works
 In its current implementation, TVSIO uses malloc to allocate memory for data buffers and is not initializing the data. It is up to the user to make sure that data received by TVSIO from CFS or from Trick (and then sent the other direction), is not garbage. This behavior will be improved in the future. Note that data is sent by TVSIO if it has first received something to send. In theory garbage should not get sent by TVSIO, even for the first message. 
@@ -60,21 +60,16 @@ This isn't really a method but is worth noting that it is happening. In fsw/plat
 
 During make, the [Trick Variable Mapping Compiler](https://github.com/nasa/tvsio/wiki/Trick-Variable-Mapping-Compiler) (tvmc.py) will parse your .tvm files and generate C code (tvs_io_generated.c and tvs_io_generated.h) which is then compiled into tvsio app. 
 
-To make sure this works properly you must either 
-+ a). have the tvm files in the CFS mission apps directory under inc/tvm_files/ where it will be found automatically by the default make process
-  + e.g. apps/inc/tvm_files
-+ b.) Set the environment variable `TVM_FILE_DIR` to your directory containing the tvm files
-  + e.g. `export TVM_FILE_DIR='my/custom/tvm/path'`
+To make sure this works properly you must provide a cmake configuration file in the cfs project's `<target_defs>/tvsio_config.cmake` location. There you can specify the tvm files in the cmake variable `TVS_IO_TVM_FILES`. It is often required to add the message type headers to the generated files. This usually requires additional include paths to other apps. To add include directories to the app, simply populate the cmake variable `TVS_IO_TVM_INCLUDE_DIRS` list with the required paths. It is also possible that the cfs project contains multiple targets to build but the tvsio configuration is different fo each target. The tvsio cmake file provides the `TGT_NAME` and `PLATFORM_NAME` variables to the `tvsio_config.cmake` file so that users can add logic to include a set of tvm files for one target and a different set to another target. See [sample_tvsio_config.cmake](https://github.com/nasa/tvsio/blob/master/sample_tvsio_config.cmake)
 
 ## Adding tvsio app to targets.cmake
 
-I think the current preferred way to add an app to a CFS mission build list is to include it in the targets.cmake at the top level project definitions. For example in tvsio-demo we have
+I think the current preferred way to add an app to a CFS mission build list is to include it in the targets.cmake at the top level project definitions. For example in [tvsio-demo](https://github.com/nasa/tvsio-demo) we have
 
-    SET(TGT1_APPLIST 
-        sch 
-        sbn 
-        tvs_io 
-        temp_mon)
+    list(APPEND MISSION_GLOBAL_APPLIST temp_mon tvsio)
+    # OR
+    SET(cpu1_APPLIST ci_lab to_lab sch_lab tvsio)
+
 # Build
 At this point you should be ready to start building TVSIO in your CFS Mission. 
 

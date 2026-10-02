@@ -19,10 +19,4 @@ TVMC outputs a C code file and header generated from the tvm files.
 - outputDirectory/tvs_io_generated.h
 
 # Adding TVMC to CFS makefile
-Included with TVS_IO is a file named `CMakeList.txt`. Once the TVS_IO app is properly added to the CFS build process like any other CFS app, the CMakeLists.txt has all that should be needed. See the `tvsio_cfs` project for an example of TVS_IO added to a CFS mission.
-
-## Default TVM directory
-`<cfs_root>/apps/inc/tvm_files`
-
-## Default Output directory
-TODO: add
+Included with TVS_IO is a file named `CMakeList.txt`. Once the TVS_IO app is properly added to the CFS build process like any other CFS app, the `CMakeLists.txt` in combination with the user-provided `<target_defs>/tvsio_config.cmake` configuration is that should be needed. See the [tvsio-demo](https://github.com/nasa/tvsio-demo) project for an example of TVS_IO added to a CFS mission.
